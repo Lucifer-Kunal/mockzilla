@@ -11,8 +11,10 @@ import {
 import { getCurrentUser } from "@/lib/actions/auth.action";
 import DisplayTechIcons from "@/components/DisplayTechIcons";
 
-const InterviewDetails = async ({ params }: RouteParams) => {
+const InterviewDetails = async ({ params, searchParams }: RouteParams) => {
   const { id } = await params;
+  const sp = await searchParams;
+  const autoStart = sp?.autostart === '1' || sp?.autostart === 'true';
 
   const user = await getCurrentUser();
 
@@ -21,7 +23,7 @@ const InterviewDetails = async ({ params }: RouteParams) => {
 
   const feedback = await getFeedbackByInterviewId({
     interviewId: id,
-    userId: user?.id!,
+    userId: user?.id ?? "",
   });
 
   return (
@@ -30,7 +32,7 @@ const InterviewDetails = async ({ params }: RouteParams) => {
         <div className="flex flex-row gap-4 items-center max-sm:flex-col">
           <div className="flex flex-row gap-4 items-center">
             <Image
-              src={getRandomInterviewCover()}
+              src={interview.cover ? `/covers/${interview.cover}` : getRandomInterviewCover()}
               alt="cover-image"
               width={40}
               height={40}
@@ -48,10 +50,11 @@ const InterviewDetails = async ({ params }: RouteParams) => {
       </div>
 
       <Agent
-        userName={user?.name!}
+        userName={user?.name ?? 'User'}
         userId={user?.id}
         interviewId={id}
         type="interview"
+        autoStart={autoStart}
         questions={interview.questions}
         feedbackId={feedback?.id}
       />

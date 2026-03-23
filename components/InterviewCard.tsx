@@ -1,28 +1,22 @@
 import dayjs from "dayjs";
-import Link from "next/link";
 import Image from "next/image";
-
-import { Button } from "./ui/button";
 import DisplayTechIcons from "./DisplayTechIcons";
+import PreStartButton from "./PreStartButton";
 
 import { cn, getRandomInterviewCover } from "@/lib/utils";
-import { getFeedbackByInterviewId } from "@/lib/actions/general.action";
 
-const InterviewCard = async ({
+const InterviewCard = ({
   interviewId,
-  userId,
+  // userId is no longer used inside the card; feedback should be passed in
   role,
   type,
   techstack,
   createdAt,
-}: InterviewCardProps) => {
-  const feedback =
-    userId && interviewId
-      ? await getFeedbackByInterviewId({
-          interviewId,
-          userId,
-        })
-      : null;
+  title,
+  cover,
+  description,
+  feedback,
+}: InterviewCardProps & { feedback?: Feedback | null }) => {
 
   const normalizedType = /mix/gi.test(type) ? "Mixed" : type;
 
@@ -33,13 +27,13 @@ const InterviewCard = async ({
       Technical: "bg-light-800",
     }[normalizedType] || "bg-light-600";
 
-  const formattedDate = dayjs(
-    feedback?.createdAt || createdAt || Date.now()
-  ).format("MMM D, YYYY");
+  const dateToFormat = feedback?.createdAt ?? createdAt ?? null;
+  // Ensure we pass a primitive value to dayjs to avoid server/client differences
+  const formattedDate = dateToFormat ? dayjs(String(dateToFormat)).format("MMM D, YYYY") : "—";
 
   return (
-    <div className="card-border w-[360px] max-sm:w-full min-h-96">
-      <div className="card-interview">
+    <div className="card-border w-full max-w-sm min-h-80">
+      <div className="card-interview p-4 flex flex-col justify-between h-full">
         <div>
           {/* Type Badge */}
           <div
@@ -52,19 +46,22 @@ const InterviewCard = async ({
           </div>
 
           {/* Cover Image */}
-          <Image
-            src={getRandomInterviewCover()}
-            alt="cover-image"
-            width={90}
-            height={90}
-            className="rounded-full object-fit size-[90px]"
-          />
+          <div className="w-20 h-20">
+            <Image
+              src={cover ? `/covers/${cover}` : getRandomInterviewCover(String(interviewId ?? createdAt ?? title))}
+              alt={title ?? 'cover-image'}
+              width={80}
+              height={80}
+              className="rounded-full object-cover"
+              loading="lazy"
+            />
+          </div>
 
           {/* Interview Role */}
-          <h3 className="mt-5 capitalize">{role} Interview</h3>
+          <h3 className="mt-4 text-lg font-semibold capitalize">{title ?? `${role} Interview`}</h3>
 
           {/* Date & Score */}
-          <div className="flex flex-row gap-5 mt-3">
+          <div className="flex flex-row gap-4 mt-3 text-sm text-muted-foreground">
             <div className="flex flex-row gap-2">
               <Image
                 src="/calendar.svg"
@@ -82,26 +79,20 @@ const InterviewCard = async ({
           </div>
 
           {/* Feedback or Placeholder Text */}
-          <p className="line-clamp-2 mt-5">
-            {feedback?.finalAssessment ||
-              "You haven't taken this interview yet. Take it now to improve your skills."}
-          </p>
+          <p className="line-clamp-2 mt-4 text-sm text-slate-400">{feedback?.finalAssessment || description || "You haven't taken this interview yet. Take it now to improve your skills."}</p>
         </div>
 
-        <div className="flex flex-row justify-between">
+        <div className="flex items-center justify-between mt-4">
           <DisplayTechIcons techStack={techstack} />
 
-          <Button className="btn-primary">
-            <Link
-              href={
-                feedback
-                  ? `/interview/${interviewId}/feedback`
-                  : `/interview/${interviewId}`
-              }
-            >
-              {feedback ? "Check Feedback" : "View Interview"}
-            </Link>
-          </Button>
+          <div className="flex items-center gap-2">
+            <PreStartButton interviewId={interviewId!} hasFeedback={!!feedback} feedbackPath={`/interview/${interviewId}/feedback`} />
+            {feedback && (
+              <a href={`/interview/${interviewId}/feedback`} className="text-sm px-3 py-2 bg-background border rounded-md hover:bg-accent">
+                View Feedback
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </div>

@@ -11,11 +11,21 @@ interface Feedback {
   areasForImprovement: string[];
   finalAssessment: string;
   createdAt: string;
+  expressionFeedback?: {
+    confidenceScore: number;
+    eyeContactPercentage: number;
+    emotionalStability: number;
+    dominantExpressions: string[];
+    feedback: string;
+  };
 }
 
 interface Interview {
   id: string;
   role: string;
+  title?: string;
+  cover?: string;
+  description?: string;
   level: string;
   questions: string[];
   techstack: string[];
@@ -23,6 +33,7 @@ interface Interview {
   userId: string;
   type: string;
   finalized: boolean;
+  language?: string;
 }
 
 interface CreateFeedbackParams {
@@ -30,12 +41,21 @@ interface CreateFeedbackParams {
   userId: string;
   transcript: { role: string; content: string }[];
   feedbackId?: string;
+  expressionFeedback?: {
+    confidenceScore: number;
+    eyeContactPercentage: number;
+    emotionalStability: number;
+    dominantExpressions: string[];
+    feedback: string;
+  } | null;
 }
 
 interface User {
   name: string;
   email: string;
   id: string;
+  photoURL?: string;
+  avatar?: string;
 }
 
 interface InterviewCardProps {
@@ -45,6 +65,9 @@ interface InterviewCardProps {
   type: string;
   techstack: string[];
   createdAt?: string;
+  title?: string;
+  cover?: string;
+  description?: string;
 }
 
 interface AgentProps {
@@ -54,6 +77,7 @@ interface AgentProps {
   feedbackId?: string;
   type: "generate" | "interview";
   questions?: string[];
+  autoStart?: boolean;
 }
 
 interface RouteParams {

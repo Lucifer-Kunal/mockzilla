@@ -17,10 +17,24 @@ const Feedback = async ({ params }: RouteParams) => {
   const interview = await getInterviewById(id);
   if (!interview) redirect("/");
 
+  if (!user?.id) redirect("/");
+  
   const feedback = await getFeedbackByInterviewId({
     interviewId: id,
-    userId: user?.id!,
+    userId: user.id,
   });
+
+  // Provide UI-friendly fallbacks when feedback generation timed out or
+  // returned empty arrays. This ensures the page doesn't render blank
+  // sections and gives the user guidance to retry.
+  const finalAssessmentText = feedback?.finalAssessment ?? 'Feedback not available.';
+  const generationTimedOut = Boolean((feedback as { generationTimedOut?: boolean })?.generationTimedOut) || String(finalAssessmentText).toLowerCase().includes('timed out');
+  const strengthsList = feedback?.strengths && feedback.strengths.length > 0 ? feedback.strengths : generationTimedOut ? [
+    'Feedback generation timed out. No strengths could be extracted. Please try regenerating the feedback.'
+  ] : [];
+  const areasList = feedback?.areasForImprovement && feedback.areasForImprovement.length > 0 ? feedback.areasForImprovement : generationTimedOut ? [
+    'Feedback generation timed out. No improvement areas were produced. Please try regenerating the feedback.'
+  ] : [];
 
   return (
     <section className="section-feedback">
@@ -59,7 +73,7 @@ const Feedback = async ({ params }: RouteParams) => {
 
       <hr />
 
-      <p>{feedback?.finalAssessment}</p>
+  <p>{finalAssessmentText}</p>
 
       {/* Interview Breakdown */}
       <div className="flex flex-col gap-4">
@@ -77,7 +91,7 @@ const Feedback = async ({ params }: RouteParams) => {
       <div className="flex flex-col gap-3">
         <h3>Strengths</h3>
         <ul>
-          {feedback?.strengths?.map((strength, index) => (
+          {strengthsList.map((strength, index) => (
             <li key={index}>{strength}</li>
           ))}
         </ul>
@@ -86,11 +100,65 @@ const Feedback = async ({ params }: RouteParams) => {
       <div className="flex flex-col gap-3">
         <h3>Areas for Improvement</h3>
         <ul>
-          {feedback?.areasForImprovement?.map((area, index) => (
+          {areasList.map((area, index) => (
             <li key={index}>{area}</li>
           ))}
         </ul>
       </div>
+
+      {/* Expression & Confidence Analysis */}
+      {feedback?.expressionFeedback && (
+        <div className="flex flex-col gap-4 mt-6 p-6 bg-dark-200 rounded-lg">
+          <h2 className="text-2xl font-semibold flex items-center gap-2">
+            <Image src="/star.svg" width={24} height={24} alt="confidence" />
+            Expression & Confidence Analysis
+          </h2>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="flex flex-col gap-2 p-4 bg-dark-300 rounded-lg">
+              <p className="text-sm text-gray-400">Confidence Score</p>
+              <p className="text-3xl font-bold text-primary-200">
+                {feedback.expressionFeedback.confidenceScore}/10
+              </p>
+            </div>
+            
+            <div className="flex flex-col gap-2 p-4 bg-dark-300 rounded-lg">
+              <p className="text-sm text-gray-400">Eye Contact</p>
+              <p className="text-3xl font-bold text-primary-200">
+                {Math.round(feedback.expressionFeedback.eyeContactPercentage)}%
+              </p>
+            </div>
+            
+            <div className="flex flex-col gap-2 p-4 bg-dark-300 rounded-lg">
+              <p className="text-sm text-gray-400">Emotional Stability</p>
+              <p className="text-3xl font-bold text-primary-200">
+                {feedback.expressionFeedback.emotionalStability.toFixed(1)}/10
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <h3 className="font-semibold">Dominant Expressions</h3>
+            <div className="flex flex-wrap gap-2">
+              {feedback.expressionFeedback.dominantExpressions.map((expr, idx) => (
+                <span 
+                  key={idx} 
+                  className="px-3 py-1 bg-primary-200 text-black rounded-full text-sm capitalize"
+                >
+                  {expr}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <h3 className="font-semibold">Non-Verbal Communication Feedback</h3>
+            <p className="text-gray-300 whitespace-pre-line">
+              {feedback.expressionFeedback.feedback}
+            </p>
+          </div>
+        </div>
+      )}
 
       <div className="buttons">
         <Button className="btn-secondary flex-1">

@@ -1,5 +1,5 @@
 import { generateText } from "ai";
-import { google } from "@ai-sdk/google";
+import { vertex } from "@/lib/vertex";
 
 import { db } from "@/firebase/admin";
 import { getRandomInterviewCover } from "@/lib/utils";
@@ -9,7 +9,8 @@ export async function POST(request: Request) {
 
   try {
     const { text: questions } = await generateText({
-      model: google("gemini-2.0-flash-001"),
+      model: vertex("gemini-2.0-flash"),
+      maxRetries: 0, // Disable SDK internal retries to save API quota
       prompt: `Prepare questions for a job interview.
         The job role is ${role}.
         The job experience level is ${level}.

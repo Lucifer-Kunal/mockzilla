@@ -157,33 +157,13 @@ End the conversation on a polite and positive note.
 
 export const feedbackSchema = z.object({
   totalScore: z.number(),
-  categoryScores: z.tuple([
+  categoryScores: z.array(
     z.object({
-      name: z.literal("Communication Skills"),
+      name: z.string(),
       score: z.number(),
       comment: z.string(),
-    }),
-    z.object({
-      name: z.literal("Technical Knowledge"),
-      score: z.number(),
-      comment: z.string(),
-    }),
-    z.object({
-      name: z.literal("Problem Solving"),
-      score: z.number(),
-      comment: z.string(),
-    }),
-    z.object({
-      name: z.literal("Cultural Fit"),
-      score: z.number(),
-      comment: z.string(),
-    }),
-    z.object({
-      name: z.literal("Confidence and Clarity"),
-      score: z.number(),
-      comment: z.string(),
-    }),
-  ]),
+    })
+  ),
   strengths: z.array(z.string()),
   areasForImprovement: z.array(z.string()),
   finalAssessment: z.string(),
@@ -203,6 +183,36 @@ export const interviewCovers = [
   "/tiktok.png",
   "/yahoo.png",
 ];
+
+export const SUPPORTED_LANGUAGES = [
+  { code: "en-US", name: "English", nativeName: "English", voiceLang: "en-US", speechLang: "en-US" },
+  { code: "hi-IN", name: "Hindi", nativeName: "हिन्दी", voiceLang: "hi-IN", speechLang: "hi-IN" },
+  { code: "es-ES", name: "Spanish", nativeName: "Español", voiceLang: "es-ES", speechLang: "es-ES" },
+  { code: "fr-FR", name: "French", nativeName: "Français", voiceLang: "fr-FR", speechLang: "fr-FR" },
+  { code: "de-DE", name: "German", nativeName: "Deutsch", voiceLang: "de-DE", speechLang: "de-DE" },
+  { code: "ja-JP", name: "Japanese", nativeName: "日本語", voiceLang: "ja-JP", speechLang: "ja-JP" },
+  { code: "ko-KR", name: "Korean", nativeName: "한국어", voiceLang: "ko-KR", speechLang: "ko-KR" },
+  { code: "zh-CN", name: "Chinese (Simplified)", nativeName: "中文", voiceLang: "zh-CN", speechLang: "zh-CN" },
+  { code: "pt-BR", name: "Portuguese", nativeName: "Português", voiceLang: "pt-BR", speechLang: "pt-BR" },
+  { code: "ru-RU", name: "Russian", nativeName: "Русский", voiceLang: "ru-RU", speechLang: "ru-RU" },
+  { code: "ar-SA", name: "Arabic", nativeName: "العربية", voiceLang: "ar-SA", speechLang: "ar-SA" },
+  { code: "it-IT", name: "Italian", nativeName: "Italiano", voiceLang: "it-IT", speechLang: "it-IT" },
+] as const;
+
+export const LANGUAGE_PROMPTS = {
+  "en-US": "You are a professional job interviewer. Conduct the interview in English.",
+  "hi-IN": "आप एक पेशेवर नौकरी साक्षात्कारकर्ता हैं। साक्षात्कार हिंदी में आयोजित करें। सभी प्रश्न और प्रतिक्रियाएं हिंदी में होनी चाहिए।",
+  "es-ES": "Eres un entrevistador profesional. Realiza la entrevista en español.",
+  "fr-FR": "Vous êtes un interviewer professionnel. Menez l'entretien en français.",
+  "de-DE": "Sie sind ein professioneller Interviewer. Führen Sie das Interview auf Deutsch durch.",
+  "ja-JP": "あなたはプロの面接官です。日本語で面接を実施してください。",
+  "ko-KR": "당신은 전문 면접관입니다. 한국어로 면접을 진행하세요.",
+  "zh-CN": "您是一位专业的面试官。请用中文进行面试。",
+  "pt-BR": "Você é um entrevistador profissional. Conduza a entrevista em português.",
+  "ru-RU": "Вы профессиональный интервьюер. Проведите интервью на русском языке.",
+  "ar-SA": "أنت مجري مقابلات محترف. أجرِ المقابلة باللغة العربية.",
+  "it-IT": "Sei un intervistatore professionista. Conduci l'intervista in italiano.",
+};
 
 export const dummyInterviews: Interview[] = [
   {
